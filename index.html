@@ -4,13 +4,13 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
 
-<!-- MYLEAD VERIFICATION -->
 <meta name="mylead-verification" content="3d9b77ab5cd8489ac603832f324a9a16">
 
 <title>Private Chat — Meet Someone Now</title>
 <meta name="description" content="Private chat experience — continue to unlock a private reply. 18+ only.">
 
 <style>
+/* --- YOUR ORIGINAL CSS (SLIGHTLY RE-FORMATTED FOR READABILITY) --- */
 :root{
   --bg:#071019;
   --card:#0f1720cc;
@@ -27,11 +27,15 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
 .profile img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,0.06)}
 .name{font-weight:700;font-size:20px}
 .status{font-size:12px;color:var(--muted)}
-.chat{margin-top:14px;background:rgba(0,0,0,0.25);padding:14px;border-radius:12px;min-height:140px}
-.bubble{display:inline-block;padding:10px 14px;border-radius:14px;margin-bottom:10px;max-width:85%;line-height:1.35}
+.chat{margin-top:14px;background:rgba(0,0,0,0.25);padding:14px;border-radius:12px;min-height:140px;overflow-y:auto;max-height:60vh;} /* Added overflow and max-height */
+.bubble{display:inline-block;padding:10px 14px;border-radius:14px;margin-bottom:10px;max-width:85%;line-height:1.35;word-break: break-word;}
 .bubble.bot{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;border-radius:14px 14px 14px 4px}
-.bubble.you{background:#0b2030;color:var(--muted);border-radius:14px 14px 4px 14px;margin-left:auto}
-.fake-typing{height:18px;margin-bottom:10px}
+.bubble.you{background:#0b2030;color:var(--muted);border-radius:14px 14px 4px 14px;margin-left:auto;display: block; text-align: right;} /* Added display:block and text-align:right */
+.fake-typing{height:18px;margin-bottom:10px;display:none;align-items:center;padding-left:14px;} /* Modified for JS control */
+.fake-typing span{width:8px;height:8px;background:var(--muted);border-radius:50%;margin-right:4px;animation:typing 1.2s infinite ease-in-out;}
+.fake-typing span:nth-child(2){animation-delay:0.2s}
+.fake-typing span:nth-child(3){animation-delay:0.4s}
+@keyframes typing{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .input-row{display:flex;gap:10px;margin-top:12px}
 .input{flex:1;padding:12px;border-radius:24px;border:none;background:#071827;color:#fff;outline:none}
 .btn{padding:12px 14px;border-radius:20px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(255,47,109,0.12);transition:transform .12s ease}
@@ -46,9 +50,160 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
 .modal h2{margin:0 0 8px;font-size:20px}
 .modal p{color:var(--muted);font-size:14px;margin-bottom:16px}
 .modal .age-btns{display:flex;gap:10px;justify-content:center}
-.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:10px 14px;border-radius:10px}
+.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:10px 14px;border-radius:10px;cursor:pointer;}
 .accept{background:var(--accent);padding:10px 14px;border-radius:10px;border:none;color:#fff;font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
-<!-- المحتوى كما هو … -->
+
+<div class="container">
+  <div class="card">
+    <div class="profile">
+      <img src="https://i.ibb.co/L5QjN4D/profile-placeholder.jpg" alt="Profile Picture"/>
+      <div>
+        <div class="name">Sarah (23)</div>
+        <div class="status">Active Now</div>
+      </div>
+    </div>
+
+    <div class="chat" id="chat-window">
+      <div class="bubble bot">Hi there! What are you up to tonight? 😉</div>
+      <div class="bubble bot">I'm excited to meet someone new!</div>
+      <div class="fake-typing" id="fake-typing-indicator">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="input-row">
+      <input type="text" class="input" placeholder="Say something nice..." id="chat-input" disabled/>
+      <button class="btn pulse" id="send-button" disabled>Send</button>
+    </div>
+
+    <div class="hint">Your message is private. Continue to unlock a reply.</div>
+
+    <a href="#" class="cta-hero" id="cta-link" style="display:none;">
+      </a>
+  </div>
+</div>
+
+<div class="modal" id="age-modal">
+  <div class="modal-card">
+    <h2>👋 Hello! Please verify your age.</h2>
+    <p>This is an adult content site. You must be 18 years or older to proceed and use the chat features.</p>
+    <div class="age-btns">
+      <button class="ghost" id="age-cancel">I am under 18</button>
+      <button class="accept" id="age-accept">I am 18 or older</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- JAVASCRIPT LOGIC ---
+
+  const ageModal = document.getElementById('age-modal');
+  const ageAcceptBtn = document.getElementById('age-accept');
+  const ageCancelBtn = document.getElementById('age-cancel');
+  const chatInput = document.getElementById('chat-input');
+  const sendButton = document.getElementById('send-button');
+  const chatWindow = document.getElementById('chat-window');
+  const typingIndicator = document.getElementById('fake-typing-indicator');
+
+  // Helper function to scroll chat to the bottom
+  const scrollToBottom = () => {
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  };
+
+  // 1. Age Verification Logic
+  ageAcceptBtn.addEventListener('click', () => {
+    ageModal.style.display = 'none'; // Hide the modal
+    chatInput.disabled = false;      // Enable the input field
+    sendButton.disabled = false;     // Enable the send button
+    chatInput.focus();               // Focus the input
+  });
+
+  ageCancelBtn.addEventListener('click', () => {
+    // Optional: Redirect the user or show a message that they cannot proceed
+    alert('You must be 18 or older to use this service.');
+    // Keep the modal visible or redirect
+    // window.location.href = 'https://www.google.com';
+  });
+
+  // 2. Chat Send Function
+  const sendMessage = () => {
+    const userMessage = chatInput.value.trim();
+
+    if (userMessage === '') {
+      return; // Do nothing if the message is empty
+    }
+
+    // A. Add User Bubble
+    const userBubble = document.createElement('div');
+    userBubble.classList.add('bubble', 'you');
+    userBubble.textContent = userMessage;
+    chatWindow.insertBefore(userBubble, typingIndicator); // Insert before the typing indicator
+
+    chatInput.value = ''; // Clear the input field
+    sendButton.disabled = true; // Disable button briefly
+
+    scrollToBottom(); // Scroll to see the new message
+
+    // B. Simulate Bot Reply
+    setTimeout(() => {
+      // 1. Show Typing Indicator
+      typingIndicator.style.display = 'flex';
+      scrollToBottom();
+
+      // 2. Wait for a short duration (simulating typing)
+      setTimeout(() => {
+        // 3. Hide Typing Indicator
+        typingIndicator.style.display = 'none';
+
+        // 4. Add Bot Bubble
+        const botReply = getBotReply(userMessage);
+        const botBubble = document.createElement('div');
+        botBubble.classList.add('bubble', 'bot');
+        botBubble.textContent = botReply;
+        chatWindow.insertBefore(botBubble, typingIndicator);
+
+        sendButton.disabled = false; // Re-enable send button
+        scrollToBottom();
+
+      }, 1500); // Wait 1.5 seconds for "typing"
+
+    }, 500); // Wait 0.5 seconds before bot starts "typing"
+
+  };
+
+  // 3. Bot Reply Logic (Simple random responses)
+  const botResponses = [
+    "That sounds interesting! Tell me more about that.",
+    "Oh wow, I didn't expect you to say that! 😉",
+    "Haha! You are making me laugh.",
+    "I'm enjoying chatting with you! What do you like to do for fun?",
+    "That's cool! What made you decide to tell me that?",
+    "I'm just chilling, waiting for the weekend. What about you?",
+  ];
+
+  const getBotReply = (userMsg) => {
+    // A very simple way to pick a relevant-ish or random reply
+    if (userMsg.toLowerCase().includes('hi') || userMsg.toLowerCase().includes('hello')) {
+      return "Hello! I'm glad you messaged me.";
+    }
+    const randomIndex = Math.floor(Math.random() * botResponses.length);
+    return botResponses[randomIndex];
+  };
+
+  // 4. Event Listeners for Input
+  sendButton.addEventListener('click', sendMessage);
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && !sendButton.disabled) {
+      sendMessage();
+    }
+  });
+
+  // Initial call to ensure chat window is at the bottom (useful if initial messages fill it up)
+  window.onload = scrollToBottom;
+</script>
+
+</body>
+</html>
