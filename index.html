@@ -10,7 +10,7 @@
 <meta name="description" content="Private chat experience — continue to unlock a private reply. 18+ only.">
 
 <style>
-/* --- YOUR ORIGINAL CSS (SLIGHTLY RE-FORMATTED FOR READABILITY) --- */
+/* --- CSS Styles (Unchanged for core look & feel) --- */
 :root{
   --bg:#071019;
   --card:#0f1720cc;
@@ -27,11 +27,11 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
 .profile img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,0.06)}
 .name{font-weight:700;font-size:20px}
 .status{font-size:12px;color:var(--muted)}
-.chat{margin-top:14px;background:rgba(0,0,0,0.25);padding:14px;border-radius:12px;min-height:140px;overflow-y:auto;max-height:60vh;} /* Added overflow and max-height */
+.chat{margin-top:14px;background:rgba(0,0,0,0.25);padding:14px;border-radius:12px;min-height:140px;overflow-y:auto;max-height:60vh;}
 .bubble{display:inline-block;padding:10px 14px;border-radius:14px;margin-bottom:10px;max-width:85%;line-height:1.35;word-break: break-word;}
 .bubble.bot{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;border-radius:14px 14px 14px 4px}
-.bubble.you{background:#0b2030;color:var(--muted);border-radius:14px 14px 4px 14px;margin-left:auto;display: block; text-align: right;} /* Added display:block and text-align:right */
-.fake-typing{height:18px;margin-bottom:10px;display:none;align-items:center;padding-left:14px;} /* Modified for JS control */
+.bubble.you{background:#0b2030;color:var(--muted);border-radius:14px 14px 4px 14px;margin-left:auto;display: block; text-align: right;}
+.fake-typing{height:18px;margin-bottom:10px;display:none;align-items:center;padding-left:14px;}
 .fake-typing span{width:8px;height:8px;background:var(--muted);border-radius:50%;margin-right:4px;animation:typing 1.2s infinite ease-in-out;}
 .fake-typing span:nth-child(2){animation-delay:0.2s}
 .fake-typing span:nth-child(3){animation-delay:0.4s}
@@ -40,7 +40,26 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
 .input{flex:1;padding:12px;border-radius:24px;border:none;background:#071827;color:#fff;outline:none}
 .btn{padding:12px 14px;border-radius:20px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(255,47,109,0.12);transition:transform .12s ease}
 .btn:active{transform:translateY(2px)}
-.cta-hero{display:block;text-align:center;margin-top:16px}
+.cta-hero{
+    display:block;
+    text-align:center;
+    margin-top:16px;
+    padding: 14px 20px; /* Bigger padding for a better button look */
+    border-radius: 24px;
+    background: linear-gradient(90deg, #53ff4c, #00b900); /* Attractive green for CPA */
+    color: #000;
+    font-weight: 800;
+    text-decoration: none;
+    font-size: 16px;
+    box-shadow: 0 4px 15px rgba(0, 255, 0, 0.4); /* Stronger shadow */
+    transition: all .2s ease;
+}
+.cta-hero:hover {
+    background: linear-gradient(90deg, #44cc40, #008800);
+}
+/* New style for the disabled hint when CPA is active */
+.hint.hidden { display: none; } 
+
 .hint{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
 .pulse{position:relative;display:inline-block}
 .pulse::after{content:"";position:absolute;inset:-8px;border-radius:22px;background:radial-gradient(circle, rgba(255,47,109,0.12), transparent 40%);animation:pulse 1.8s infinite}
@@ -67,32 +86,33 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
     </div>
 
     <div class="chat" id="chat-window">
-      <div class="bubble bot">Hi there! What are you up to tonight? 😉</div>
-      <div class="bubble bot">I'm excited to meet someone new!</div>
+      <div class="bubble bot">مرحباً! ما هي خططك لهذه الليلة؟ 😉</div>
+      <div class="bubble bot">أنا متحمسة جداً للتحدث معك!</div>
       <div class="fake-typing" id="fake-typing-indicator">
         <span></span><span></span><span></span>
       </div>
     </div>
 
     <div class="input-row">
-      <input type="text" class="input" placeholder="Say something nice..." id="chat-input" disabled/>
-      <button class="btn pulse" id="send-button" disabled>Send</button>
+      <input type="text" class="input" placeholder="قل شيئاً لطيفاً..." id="chat-input" disabled/>
+      <button class="btn pulse" id="send-button" disabled>إرسال</button>
     </div>
 
-    <div class="hint">Your message is private. Continue to unlock a reply.</div>
+    <a href="INSERT_YOUR_CPA_LINK_HERE" class="cta-hero" id="cpa-button" target="_blank" style="display:none;">
+      🔓 افتح محادثة خاصة واكشف الصورة
+    </a>
 
-    <a href="#" class="cta-hero" id="cta-link" style="display:none;">
-      </a>
+    <div class="hint" id="chat-hint">رسالتك خاصة. استمر في المحادثة لفتح الرد.</div>
   </div>
 </div>
 
 <div class="modal" id="age-modal">
   <div class="modal-card">
-    <h2>👋 Hello! Please verify your age.</h2>
-    <p>This is an adult content site. You must be 18 years or older to proceed and use the chat features.</p>
+    <h2>👋 مرحباً! الرجاء تأكيد عمرك.</h2>
+    <p>هذا الموقع مخصص للمحتوى البالغين. يجب أن تكون 18 عامًا أو أكثر للمتابعة واستخدام ميزات الدردشة.</p>
     <div class="age-btns">
-      <button class="ghost" id="age-cancel">I am under 18</button>
-      <button class="accept" id="age-accept">I am 18 or older</button>
+      <button class="ghost" id="age-cancel">أنا تحت 18</button>
+      <button class="accept" id="age-accept">أنا 18 أو أكبر</button>
     </div>
   </div>
 </div>
@@ -100,6 +120,11 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
 <script>
   // --- JAVASCRIPT LOGIC ---
 
+  // Configuration
+  const CPA_MIN_MESSAGES = 2; // Number of user messages required to show the CPA button
+  let userMessageCount = 0;
+
+  // DOM Elements
   const ageModal = document.getElementById('age-modal');
   const ageAcceptBtn = document.getElementById('age-accept');
   const ageCancelBtn = document.getElementById('age-cancel');
@@ -107,6 +132,8 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
   const sendButton = document.getElementById('send-button');
   const chatWindow = document.getElementById('chat-window');
   const typingIndicator = document.getElementById('fake-typing-indicator');
+  const cpaButton = document.getElementById('cpa-button');
+  const chatHint = document.getElementById('chat-hint');
 
   // Helper function to scroll chat to the bottom
   const scrollToBottom = () => {
@@ -122,30 +149,47 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
   });
 
   ageCancelBtn.addEventListener('click', () => {
-    // Optional: Redirect the user or show a message that they cannot proceed
-    alert('You must be 18 or older to use this service.');
-    // Keep the modal visible or redirect
-    // window.location.href = 'https://www.google.com';
+    alert('يجب أن تكون 18 عامًا أو أكبر لاستخدام هذه الخدمة.');
+    // Keep the modal visible or redirect the user
   });
 
-  // 2. Chat Send Function
+  // 2. CPA Trigger Check
+  const checkCpaTrigger = () => {
+    if (userMessageCount >= CPA_MIN_MESSAGES) {
+      cpaButton.style.display = 'block'; // Show the CPA button
+      chatInput.disabled = true;         // Disable chat input
+      sendButton.disabled = true;        // Disable send button
+      chatHint.textContent = 'انقر على الزر أعلاه للمتابعة إلى محادثة خاصة!';
+      chatHint.classList.add('pulse'); // Highlight the hint
+    }
+  };
+
+  // 3. Chat Send Function
   const sendMessage = () => {
     const userMessage = chatInput.value.trim();
 
     if (userMessage === '') {
-      return; // Do nothing if the message is empty
+      return;
     }
+    
+    // Check if CPA is active and prevent sending more messages
+    if (userMessageCount >= CPA_MIN_MESSAGES) {
+      alert('يجب النقر على زر "افتح محادثة خاصة" للمتابعة.');
+      return;
+    }
+
+    userMessageCount++; // Increment user message counter
 
     // A. Add User Bubble
     const userBubble = document.createElement('div');
     userBubble.classList.add('bubble', 'you');
     userBubble.textContent = userMessage;
-    chatWindow.insertBefore(userBubble, typingIndicator); // Insert before the typing indicator
+    chatWindow.insertBefore(userBubble, typingIndicator);
 
-    chatInput.value = ''; // Clear the input field
-    sendButton.disabled = true; // Disable button briefly
+    chatInput.value = '';
+    sendButton.disabled = true;
 
-    scrollToBottom(); // Scroll to see the new message
+    scrollToBottom();
 
     // B. Simulate Bot Reply
     setTimeout(() => {
@@ -157,15 +201,28 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
       setTimeout(() => {
         // 3. Hide Typing Indicator
         typingIndicator.style.display = 'none';
+        
+        // 4. Check if CPA should be triggered BEFORE sending the reply
+        if (userMessageCount >= CPA_MIN_MESSAGES) {
+            checkCpaTrigger();
+            // Optional: send a final, strong CTA message from the bot
+            const finalBotBubble = document.createElement('div');
+            finalBotBubble.classList.add('bubble', 'bot');
+            finalBotBubble.textContent = 'لقد تحدثنا بما فيه الكفاية! انقر على الزر أدناه لإكمال الإجراء الضروري والبدء في محادثة خاصة فوراً! 🔥';
+            chatWindow.insertBefore(finalBotBubble, typingIndicator);
 
-        // 4. Add Bot Bubble
-        const botReply = getBotReply(userMessage);
-        const botBubble = document.createElement('div');
-        botBubble.classList.add('bubble', 'bot');
-        botBubble.textContent = botReply;
-        chatWindow.insertBefore(botBubble, typingIndicator);
+        } else {
+            // 5. Add regular Bot Bubble
+            const botReply = getBotReply(userMessage);
+            const botBubble = document.createElement('div');
+            botBubble.classList.add('bubble', 'bot');
+            botBubble.textContent = botReply;
+            chatWindow.insertBefore(botBubble, typingIndicator);
 
-        sendButton.disabled = false; // Re-enable send button
+            sendButton.disabled = false; // Re-enable send button
+            chatInput.focus(); // Re-focus input
+        }
+
         scrollToBottom();
 
       }, 1500); // Wait 1.5 seconds for "typing"
@@ -174,26 +231,25 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
 
   };
 
-  // 3. Bot Reply Logic (Simple random responses)
+  // 4. Bot Reply Logic (Simple random responses)
   const botResponses = [
-    "That sounds interesting! Tell me more about that.",
-    "Oh wow, I didn't expect you to say that! 😉",
-    "Haha! You are making me laugh.",
-    "I'm enjoying chatting with you! What do you like to do for fun?",
-    "That's cool! What made you decide to tell me that?",
-    "I'm just chilling, waiting for the weekend. What about you?",
+    "هذا يبدو ممتعاً! أخبرني المزيد عن ذلك.",
+    "يا إلهي، لم أتوقع أن تقول هذا! 😉",
+    "هاها! أنت تجعلني أضحك.",
+    "أنا أستمتع بالدردشة معك! ما الذي تحب أن تفعله للمتعة؟",
+    "هذا رائع! ما الذي جعلك تقرر أن تخبرني بهذا؟",
+    "أنا أسترخي فقط، في انتظار عطلة نهاية الأسبوع. ماذا عنك؟",
   ];
 
   const getBotReply = (userMsg) => {
-    // A very simple way to pick a relevant-ish or random reply
-    if (userMsg.toLowerCase().includes('hi') || userMsg.toLowerCase().includes('hello')) {
-      return "Hello! I'm glad you messaged me.";
+    if (userMsg.toLowerCase().includes('hi') || userMsg.toLowerCase().includes('مرحبا')) {
+      return "أهلاً بك! أنا سعيدة لأنك راسلتني.";
     }
     const randomIndex = Math.floor(Math.random() * botResponses.length);
     return botResponses[randomIndex];
   };
 
-  // 4. Event Listeners for Input
+  // 5. Event Listeners for Input
   sendButton.addEventListener('click', sendMessage);
   chatInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter' && !sendButton.disabled) {
@@ -201,7 +257,7 @@ html,body{height:100%;margin:0;font-family:Inter, Tahoma, Arial, sans-serif;back
     }
   });
 
-  // Initial call to ensure chat window is at the bottom (useful if initial messages fill it up)
+  // Initial call to ensure chat window is at the bottom
   window.onload = scrollToBottom;
 </script>
 
